@@ -1,0 +1,222 @@
+<UserControl xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+             xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+             xmlns:core="clr-namespace:RavenCommander.Core.Panels;assembly=RavenCommander.Core"
+             xmlns:views="clr-namespace:RavenCommander.Desktop.Views"
+             x:Class="RavenCommander.Desktop.Views.PanelView"
+             x:DataType="vm:PanelViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.panel">
+      <Setter Property="BorderBrush" Value="{DynamicResource RiceBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="Border.panel.active">
+      <Setter Property="BorderBrush" Value="{DynamicResource RiceAccentBrush}" />
+    </Style>
+    <Style Selector="ListBox#Files">
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:DataType="vm:PanelRowViewModel">
+          <views:ColumnsPanel Classes="row"
+                              Layout="{Binding $parent[ListBox].((vm:PanelViewModel)DataContext).Columns}"
+                              Classes.directory="{Binding IsDirectory}"
+                              Classes.hidden="{Binding IsHidden}"
+                              Classes.link="{Binding IsLink}"
+                              Classes.broken="{Binding IsBrokenLink}"
+                              Classes.marked="{Binding IsMarked}"
+                              Background="Transparent"
+                              Classes.ruled="{Binding HasRuleBrush}"
+                              ToolTip.Tip="{Binding Tooltip}">
+            <TextBlock Classes="cell name" Text="{Binding Name}" />
+            <TextBlock views:ColumnsPanel.Column="Extension" Classes="cell" Text="{Binding Extension}" />
+            <TextBlock views:ColumnsPanel.Column="Size" Classes="cell" TextAlignment="Right" Text="{Binding SizeText}" />
+            <TextBlock views:ColumnsPanel.Column="Date" Classes="cell" TextAlignment="Right" Text="{Binding DateText}" />
+            <TextBlock views:ColumnsPanel.Column="Mode" Classes="cell mono" Text="{Binding ModeText}" />
+            <TextBlock views:ColumnsPanel.Column="Owner" Classes="cell" Text="{Binding OwnerText}" />
+          </views:ColumnsPanel>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <!-- brief view: names in columns that fill the height, scrolled sideways -->
+    <Style Selector="ListBox#Files.brief">
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Vertical" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:DataType="vm:PanelRowViewModel">
+          <DockPanel Classes="row" Width="200"
+                     Classes.directory="{Binding IsDirectory}"
+                     Classes.hidden="{Binding IsHidden}"
+                     Classes.link="{Binding IsLink}"
+                     Classes.broken="{Binding IsBrokenLink}"
+                     Classes.marked="{Binding IsMarked}"
+                     Background="Transparent"
+                     Classes.ruled="{Binding HasRuleBrush}"
+                     ToolTip.Tip="{Binding Tooltip}">
+            <TextBlock Classes="cell name" Text="{Binding FullName}" />
+          </DockPanel>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <!-- thumbnail view (P04): tiles in rows, scrolled down -->
+    <Style Selector="ListBox#Files.thumbs">
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:DataType="vm:PanelRowViewModel">
+          <StackPanel Classes="row tile" Width="{x:Static views:PanelView.TileWidth}" Spacing="2"
+                      Classes.directory="{Binding IsDirectory}"
+                      Classes.hidden="{Binding IsHidden}"
+                      Classes.link="{Binding IsLink}"
+                      Classes.broken="{Binding IsBrokenLink}"
+                      Classes.marked="{Binding IsMarked}"
+                      Background="Transparent"
+                      Classes.ruled="{Binding HasRuleBrush}"
+                      ToolTip.Tip="{Binding Tooltip}">
+            <Panel Height="96">
+              <Image Source="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Stretch="Uniform" />
+              <TextBlock Text="{Binding TileGlyph}" FontSize="40" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding !HasThumbnail}" />
+            </Panel>
+            <TextBlock Classes="cell name" Text="{Binding FullName}" TextAlignment="Center" HorizontalAlignment="Center"
+                       MaxLines="2" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.resize">
+      <Setter Property="Width" Value="6" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeWestEast" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.column">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="monospace" />
+    </Style>
+    <Style Selector="ListBox#Files ListBoxItem">
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <!-- P06: only rows with a color rule get a color of their own; the rest inherit the theme foreground
+         (a local binding that yields "unset" would fall back to the property default, black, not to the inherited value) -->
+    <Style Selector=":is(Panel).row.ruled" x:DataType="vm:PanelRowViewModel">
+      <Setter Property="TextElement.Foreground" Value="{Binding RuleBrush}" />
+    </Style>
+    <Style Selector=":is(Panel).row.directory TextBlock.name">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector=":is(Panel).row.hidden TextBlock.cell">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector=":is(Panel).row.broken TextBlock.cell">
+      <Setter Property="Foreground" Value="#D9534F" />
+    </Style>
+    <Style Selector=":is(Panel).row.link TextBlock.name">
+      <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector=":is(Panel).row.marked TextBlock.cell">
+      <Setter Property="Foreground" Value="#E0443E" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.header">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="TextBlock.header">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="Frame" Classes="panel" Classes.active="{Binding IsActive}" Background="{DynamicResource RiceSurfaceBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <!-- location: breadcrumb, or an editable path box (Ctrl+L) -->
+      <Panel Grid.Row="0" Margin="6,4">
+        <rice:RiceBreadcrumb x:Name="Breadcrumb" AutomationProperties.Name="{loc:T 'Path'}"
+                             ItemsSource="{Binding Breadcrumb}"
+                             Command="{Binding NavigateToSegmentCommand}"
+                             IsVisible="{Binding !IsEditingPath}"
+                             Focusable="False" />
+        <TextBox x:Name="PathBox"
+                 Text="{Binding PathText}"
+                 IsVisible="{Binding IsEditingPath}"
+                 KeyDown="OnPathBoxKeyDown"
+                 LostFocus="OnPathBoxLostFocus" />
+      </Panel>
+      <!-- column headers (P05): drag a header sideways to move it, its right edge to resize it -->
+      <views:ColumnsPanel x:Name="Header" Grid.Row="1" Margin="12,0,12,2" Layout="{Binding Columns}" IsVisible="{Binding IsDetailed}">
+        <Button Classes="header" Content="{Binding NameHeader}"
+                Command="{Binding SortByCommand}" CommandParameter="{x:Static core:PanelSortKey.Name}" />
+        <Panel views:ColumnsPanel.Column="Extension">
+          <Button Classes="header column" Tag="Extension" Content="{Binding ExtensionHeader}" AutomationProperties.Name="{loc:T 'Extension'}"
+                  Command="{Binding SortByCommand}" CommandParameter="{x:Static core:PanelSortKey.Extension}" />
+          <Thumb Classes="resize" Tag="Extension" />
+        </Panel>
+        <Panel views:ColumnsPanel.Column="Size">
+          <Button Classes="header column" Tag="Size" HorizontalContentAlignment="Right" Content="{Binding SizeHeader}"
+                  Command="{Binding SortByCommand}" CommandParameter="{x:Static core:PanelSortKey.Size}" />
+          <Thumb Classes="resize" Tag="Size" />
+        </Panel>
+        <Panel views:ColumnsPanel.Column="Date">
+          <Button Classes="header column" Tag="Date" HorizontalContentAlignment="Right" Content="{Binding DateHeader}"
+                  Command="{Binding SortByCommand}" CommandParameter="{x:Static core:PanelSortKey.Modified}" />
+          <Thumb Classes="resize" Tag="Date" />
+        </Panel>
+        <Panel views:ColumnsPanel.Column="Mode">
+          <Button Classes="header column" Tag="Mode" Content="{loc:T 'Permissions'}" />
+          <Thumb Classes="resize" Tag="Mode" />
+        </Panel>
+        <Panel views:ColumnsPanel.Column="Owner">
+          <Button Classes="header column" Tag="Owner" Content="{loc:T 'Owner'}" />
+          <Thumb Classes="resize" Tag="Owner" />
+        </Panel>
+      </views:ColumnsPanel>
+      <ListBox x:Name="Files" Grid.Row="2"
+               AutomationProperties.Name="{Binding AccessibleListName}"
+               Classes.brief="{Binding IsBrief}"
+               Classes.thumbs="{Binding IsThumbnails}"
+               ItemsSource="{Binding Rows}"
+               SelectedIndex="{Binding CursorIndex, Mode=TwoWay}"
+               SelectionMode="Single"
+               Background="Transparent"
+               DoubleTapped="OnFilesDoubleTapped"
+               GotFocus="OnFilesGotFocus"
+               SizeChanged="OnFilesSizeChanged" />
+      <StackPanel Grid.Row="3" Margin="8,2,8,4">
+        <TextBlock Text="{Binding ErrorText}" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Foreground="#D9534F" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding QuickSearchCaption}" IsVisible="{Binding IsQuickSearching}"
+                   Foreground="{DynamicResource RiceAccentBrush}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding StatusText}" Classes="header" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

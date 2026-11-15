@@ -1,0 +1,64 @@
+<UserControl xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+             x:Class="RavenCommander.Desktop.Views.PropertiesView"
+             x:DataType="vm:PropertiesViewModel">
+  <StackPanel Spacing="10" MinWidth="520">
+    <TextBlock Text="{Binding InfoText}" TextWrapping="Wrap" Opacity="0.85" />
+
+    <Grid ColumnDefinitions="110,90,90,90" RowDefinitions="Auto,Auto,Auto,Auto,Auto" IsEnabled="{Binding CanChangeMode}">
+      <TextBlock Grid.Column="1" Text="{loc:T 'read'}" />
+      <TextBlock Grid.Column="2" Text="{loc:T 'write'}" />
+      <TextBlock Grid.Column="3" Text="{loc:T 'execute'}" />
+      <TextBlock Grid.Row="1" Text="{loc:T 'Owner'}" VerticalAlignment="Center" />
+      <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Bits[0].Value}" IsThreeState="{Binding Bits[0].AllowMixed}" />
+      <CheckBox Grid.Row="1" Grid.Column="2" IsChecked="{Binding Bits[1].Value}" IsThreeState="{Binding Bits[1].AllowMixed}" />
+      <CheckBox Grid.Row="1" Grid.Column="3" IsChecked="{Binding Bits[2].Value}" IsThreeState="{Binding Bits[2].AllowMixed}" />
+      <TextBlock Grid.Row="2" Text="{loc:T 'Group'}" VerticalAlignment="Center" />
+      <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Bits[3].Value}" IsThreeState="{Binding Bits[3].AllowMixed}" />
+      <CheckBox Grid.Row="2" Grid.Column="2" IsChecked="{Binding Bits[4].Value}" IsThreeState="{Binding Bits[4].AllowMixed}" />
+      <CheckBox Grid.Row="2" Grid.Column="3" IsChecked="{Binding Bits[5].Value}" IsThreeState="{Binding Bits[5].AllowMixed}" />
+      <TextBlock Grid.Row="3" Text="{loc:T 'Others'}" VerticalAlignment="Center" />
+      <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding Bits[6].Value}" IsThreeState="{Binding Bits[6].AllowMixed}" />
+      <CheckBox Grid.Row="3" Grid.Column="2" IsChecked="{Binding Bits[7].Value}" IsThreeState="{Binding Bits[7].AllowMixed}" />
+      <CheckBox Grid.Row="3" Grid.Column="3" IsChecked="{Binding Bits[8].Value}" IsThreeState="{Binding Bits[8].AllowMixed}" />
+      <TextBlock Grid.Row="4" Text="{loc:T 'Special'}" VerticalAlignment="Center" />
+      <CheckBox Grid.Row="4" Grid.Column="1" Content="setuid" IsChecked="{Binding Bits[9].Value}" IsThreeState="{Binding Bits[9].AllowMixed}" />
+      <CheckBox Grid.Row="4" Grid.Column="2" Content="setgid" IsChecked="{Binding Bits[10].Value}" IsThreeState="{Binding Bits[10].AllowMixed}" />
+      <CheckBox Grid.Row="4" Grid.Column="3" Content="sticky" IsChecked="{Binding Bits[11].Value}" IsThreeState="{Binding Bits[11].AllowMixed}" />
+    </Grid>
+    <TextBlock Text="{Binding OctalText, StringFormat={loc:T 'Octal: {0}'}}" Opacity="0.7" />
+
+    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+      <TextBlock Text="{loc:T 'Owner'}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding Owner}" />
+      <TextBlock Grid.Row="1" Text="{loc:T 'Group'}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Group}" />
+      <TextBlock Grid.Row="2" Text="{loc:T 'Modified'}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Modified}" PlaceholderText="{loc:T 'yyyy-mm-dd hh:mm:ss'}" />
+    </Grid>
+
+    <StackPanel IsVisible="{Binding HasFlags}" Spacing="2">
+      <TextBlock Text="{Binding FlagsText, StringFormat={loc:T 'Attributes (lsattr): {0}'}}" Opacity="0.7" FontFamily="monospace" />
+      <ItemsControl ItemsSource="{Binding FlagBits}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="2" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PermissionBit">
+            <CheckBox Content="{Binding Title}" IsChecked="{Binding Value}" IsThreeState="{Binding AllowMixed}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel IsVisible="{Binding HasDirectories}" Spacing="4">
+      <CheckBox Content="{loc:T 'Apply to directory contents too (recursively)'}" IsChecked="{Binding Recursive}" />
+      <CheckBox Content="{loc:T 'Permissions also apply to subdirectories'}" IsChecked="{Binding ModeOnDirectories}"
+                IsEnabled="{Binding Recursive}" Margin="24,0,0,0" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+             xmlns:views="clr-namespace:RavenCommander.Desktop.Views"
+             x:Class="RavenCommander.Desktop.Views.PanelSideView"
+             x:DataType="vm:PanelSideViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.tab">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="Margin" Value="0,0,2,0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.tab.current">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RiceAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <ItemsControl x:Name="TabStrip" DockPanel.Dock="Top" ItemsSource="{Binding Tabs}"
+                  IsVisible="{Binding HasMultipleTabs}" Margin="2,0,2,2">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:PanelViewModel">
+          <Button Classes="tab" Classes.current="{Binding IsCurrentTab}" Content="{Binding TabTitle}"
+                  ToolTip.Tip="{Binding Location.DisplayPath}"
+                  Command="{Binding $parent[ItemsControl].((vm:PanelSideViewModel)DataContext).SelectTabCommand}"
+                  CommandParameter="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Panel>
+      <views:PanelView x:Name="Panel" DataContext="{Binding Current}"
+                       IsVisible="{Binding $parent[UserControl].((vm:PanelSideViewModel)DataContext).ShowsList}" />
+      <views:PreviewView x:Name="PreviewHost" DataContext="{Binding Preview}"
+                         IsVisible="{Binding $parent[UserControl].((vm:PanelSideViewModel)DataContext).Preview, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <views:TreePanelView x:Name="TreeHost" DataContext="{Binding Tree}"
+                           IsVisible="{Binding $parent[UserControl].((vm:PanelSideViewModel)DataContext).Tree, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </Panel>
+  </DockPanel>
+</UserControl>

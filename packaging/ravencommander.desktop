@@ -1,0 +1,38 @@
+[Desktop Entry]
+Type=Application
+Name=RavenCommander
+GenericName=File Manager
+GenericName[hu]=Fájlkezelő
+GenericName[de]=Dateimanager
+GenericName[fr]=Gestionnaire de fichiers
+GenericName[es]=Gestor de archivos
+GenericName[pt]=Gerenciador de arquivos
+GenericName[zh_CN]=文件管理器
+GenericName[ja]=ファイルマネージャー
+Comment=Two-panel keyboard-driven file manager
+Comment[hu]=Kétpaneles, billentyűzettel vezérelt fájlkezelő
+Comment[de]=Tastaturgesteuerter Dateimanager mit zwei Fenstern
+Comment[fr]=Gestionnaire de fichiers à deux panneaux piloté au clavier
+Comment[es]=Gestor de archivos de dos paneles controlado por teclado
+Comment[pt]=Gerenciador de arquivos de dois painéis controlado pelo teclado
+Comment[zh_CN]=键盘驱动的双面板文件管理器
+Comment[ja]=キーボード操作の 2 画面ファイルマネージャー
+Exec=@BIN@ %F
+Icon=ravencommander
+Terminal=false
+Categories=System;FileTools;FileManager;Utility;
+MimeType=inode/directory;
+Keywords=file;manager;commander;two-panel;fájlkezelő;Dateimanager;gestionnaire;archivos;arquivos;文件;ファイル;
+StartupWMClass=ravencommander
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New window
+Name[hu]=Új ablak
+Name[de]=Neues Fenster
+Name[fr]=Nouvelle fenêtre
+Name[es]=Nueva ventana
+Name[pt]=Nova janela
+Name[zh_CN]=新窗口
+Name[ja]=新しいウィンドウ
+Exec=@BIN@ --new-instance %F

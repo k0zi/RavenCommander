@@ -1,0 +1,62 @@
+<rice:RiceWindow xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+                 xmlns:ae="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+                 x:Class="RavenCommander.Desktop.Views.EditorWindow"
+                 x:DataType="vm:EditorViewModel"
+                 Title="{Binding Current.Title, FallbackValue={loc:T 'Editor'}}" Width="1100" Height="800" MinWidth="520" MinHeight="320">
+  <Window.Styles>
+    <Style Selector="Button.tab">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="Margin" Value="0,0,2,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Documents}" Margin="6,4,6,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:EditorDocument">
+          <Button Classes="tab" Content="{Binding Title}" Click="OnTabClick" ToolTip.Tip="{Binding File.DisplayPath}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- find and replace (Ctrl+F, Ctrl+H) -->
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="8,4" ColumnSpacing="6" RowSpacing="4"
+          IsVisible="{Binding IsFindBarVisible}">
+      <TextBlock Text="{loc:T 'Find:'}" VerticalAlignment="Center" />
+      <TextBox x:Name="FindBox" Grid.Column="1" Text="{Binding FindText}" />
+      <TextBlock Grid.Column="2" Text="{loc:T 'Replace:'}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="3" Text="{Binding ReplaceText}" />
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4">
+        <Button Content="{loc:T 'Next'}" Click="OnFindNext" />
+        <Button Content="{loc:T 'Replace'}" Click="OnReplace" />
+        <Button Content="{loc:T 'All'}" Click="OnReplaceAll" />
+      </StackPanel>
+      <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="12">
+        <CheckBox Content="{loc:T 'Regular expression ($1 in replacement)'}" IsChecked="{Binding FindRegex}" />
+        <CheckBox Content="{loc:T 'Match case'}" IsChecked="{Binding FindCaseSensitive}" />
+        <CheckBox Content="{loc:T 'Whole word'}" IsChecked="{Binding FindWholeWord}" />
+      </StackPanel>
+    </Grid>
+    <TextBlock DockPanel.Dock="Bottom" Margin="8,2" FontSize="12" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+
+    <!-- AvaloniaEdit: large files, undo, syntax colors and rectangular (column) selection with Alt+drag / Alt+Shift+arrows -->
+    <ae:TextEditor x:Name="Code" Margin="6,4"
+                   FontFamily="monospace" FontSize="13"
+                   ShowLineNumbers="True"
+                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                   IsEnabled="{Binding Current, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   AutomationProperties.Name="{loc:T 'Text'}" />
+  </DockPanel>
+</rice:RiceWindow>

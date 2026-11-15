@@ -1,0 +1,33 @@
+<rice:RiceWindow xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:diff="clr-namespace:KD.Avalonia.Rice.Controls.Diffs;assembly=KD.Avalonia.Rice"
+                 xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+                 x:Class="RavenCommander.Desktop.Views.DiffWindow"
+                 x:DataType="vm:DiffViewModel"
+                 Title="{Binding Title}" Width="1200" Height="800" MinWidth="600" MinHeight="320">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="8,4">
+      <StackPanel.Styles>
+        <Style Selector="Button">
+          <Setter Property="Focusable" Value="False" />
+        </Style>
+      </StackPanel.Styles>
+      <Button Content="{loc:T '▲ Previous (Shift+F7)'}" Click="OnPrevious" />
+      <Button Content="{loc:T '▼ Next (F7)'}" Click="OnNext" />
+      <Button Content="{loc:T 'Left → right (Alt+Right)'}" Click="OnTakeRight" IsEnabled="{Binding !IsBinary}" />
+      <Button Content="{loc:T 'Left ← right (Alt+Left)'}" Click="OnTakeLeft" IsEnabled="{Binding !IsBinary}" />
+      <CheckBox Content="{loc:T 'Ignore whitespace'}" IsChecked="{Binding IgnoreWhitespace}" />
+      <CheckBox Content="{loc:T 'Ignore case'}" IsChecked="{Binding IgnoreCase}" />
+      <CheckBox x:Name="InlineBox" Content="{loc:T 'Single column'}" IsCheckedChanged="OnModeChanged" />
+      <Button Content="{loc:T 'Save (Ctrl+S)'}" Click="OnSave" IsEnabled="{Binding !IsBinary}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Margin="8,4" Text="{Binding StatusText}" />
+    <Panel>
+      <diff:RiceDiffView x:Name="Diff" OldText="{Binding LeftText}" NewText="{Binding RightText}"
+                         IgnoreWhitespace="{Binding IgnoreWhitespace}" IsVisible="{Binding !IsBinary}" />
+      <ListBox ItemsSource="{Binding ByteDifferences}" IsVisible="{Binding IsBinary}" FontFamily="monospace" Margin="8" />
+    </Panel>
+  </DockPanel>
+</rice:RiceWindow>

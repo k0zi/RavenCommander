@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+             x:Class="RavenCommander.Desktop.Views.PreviewView"
+             x:DataType="vm:PreviewViewModel">
+  <Border BorderBrush="{DynamicResource RiceBorderBrush}" BorderThickness="1" CornerRadius="4"
+          Background="{DynamicResource RiceSurfaceBrush}">
+    <DockPanel Margin="8,4">
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <TextBlock Text="{Binding Caption}" FontSize="12" Opacity="0.7" />
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <SelectableTextBlock x:Name="Body" Text="{Binding Text}" FontFamily="monospace" FontSize="12" />
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

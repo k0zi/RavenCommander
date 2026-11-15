@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RavenCommander.Plugins</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RavenCommander.Core\RavenCommander.Core.csproj" />
+    <ProjectReference Include="..\RavenCommander.Archives\RavenCommander.Archives.csproj" />
+    <ProjectReference Include="..\RavenCommander.Plugins.Abstractions\RavenCommander.Plugins.Abstractions.csproj" />
+    <InternalsVisibleTo Include="RavenCommander.Linux.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,55 @@
+<rice:RiceWindow xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+                 x:Class="RavenCommander.Desktop.Views.SyncWindow"
+                 x:DataType="vm:SyncViewModel"
+                 Title="{loc:T 'Synchronize directories'}" Width="1100" Height="760" MinWidth="640" MinHeight="400">
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+      <TextBlock Text="{loc:T 'Left:'}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding LeftPath}" />
+      <TextBlock Grid.Column="2" Text="{loc:T 'Right:'}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="3" Text="{Binding RightPath}" />
+      <TextBlock Grid.Row="1" Text="{loc:T 'Mask:'}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Mask}" PlaceholderText="*.*|*.tmp;*.bak" />
+      <TextBlock Grid.Row="1" Grid.Column="2" Text="{loc:T 'Exclude:'}" VerticalAlignment="Center" />
+      <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding ExcludeDirectories}" PlaceholderText=".git;node_modules" />
+      <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="12">
+        <ComboBox SelectedIndex="{Binding DirectionIndex}" MinWidth="170">
+          <ComboBoxItem Content="{loc:T 'Both directions'}" />
+          <ComboBoxItem Content="{loc:T 'Left → right'}" />
+          <ComboBoxItem Content="{loc:T 'Right → left'}" />
+        </ComboBox>
+        <CheckBox Content="{loc:T 'Subdirectories'}" IsChecked="{Binding Recursive}" />
+        <CheckBox Content="{loc:T 'Hidden'}" IsChecked="{Binding IncludeHidden}" />
+        <CheckBox Content="{loc:T 'By content'}" IsChecked="{Binding CompareContent}" />
+        <CheckBox Content="{loc:T 'Ignore 1-hour time difference'}" IsChecked="{Binding IgnoreHourShift}" />
+        <CheckBox Content="{loc:T 'Mirror (delete on target)'}" IsChecked="{Binding MirrorDeletes}" />
+        <CheckBox Content="{loc:T 'Show identical'}" IsChecked="{Binding ShowEqual}" />
+      </StackPanel>
+      <StackPanel Grid.Row="3" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="8">
+        <Button Content="{loc:T 'Compare (F5)'}" Classes="accent" Click="OnCompare" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="{loc:T 'Synchronize'}" Click="OnRun" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="{loc:T 'Save profile…'}" Click="OnSaveProfile" />
+        <Button Content="{loc:T 'Load profile…'}" Click="OnLoadProfile" />
+      </StackPanel>
+    </Grid>
+    <TextBlock DockPanel.Dock="Bottom" Margin="0,6,0,0" Text="{Binding StatusText}" />
+    <ListBox Margin="0,10,0,0" ItemsSource="{Binding Rows}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SyncRowViewModel">
+          <Grid ColumnDefinitions="*,190,110,190,*">
+            <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding LeftText}" Opacity="0.75" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding $parent[Window].((vm:SyncViewModel)DataContext).ActionNames}"
+                      SelectedIndex="{Binding ActionIndex}" MinWidth="100" />
+            <TextBlock Grid.Column="3" Text="{Binding RightText}" Opacity="0.75" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <TextBlock Grid.Column="4" Text="{Binding Reason}" Opacity="0.6" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</rice:RiceWindow>

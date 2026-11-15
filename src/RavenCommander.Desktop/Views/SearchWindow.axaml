@@ -1,0 +1,99 @@
+<rice:RiceWindow xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+                 x:Class="RavenCommander.Desktop.Views.SearchWindow"
+                 x:DataType="vm:SearchViewModel"
+                 Title="{loc:T 'Search'}" Width="980" Height="720" MinWidth="640" MinHeight="420">
+  <Window.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="12">
+    <!-- the form -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="6">
+      <TextBlock Classes="label" Text="{loc:T 'Search in:'}" />
+      <TextBox x:Name="StartBox" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding StartPath}" PlaceholderText="{loc:T 'directory(ies), separated by ;'}" />
+
+      <TextBlock Grid.Row="1" Classes="label" Text="{loc:T 'Name:'}" />
+      <AutoCompleteBox x:Name="NameBox" Grid.Row="1" Grid.Column="1" Text="{Binding NamePattern}" ItemsSource="{Binding NameHistory}"
+                       FilterMode="StartsWith" PlaceholderText="*.cs;*.axaml|obj*" />
+      <CheckBox Grid.Row="1" Grid.Column="2" Content="{loc:T 'Regular expression'}" IsChecked="{Binding NameIsRegex}" />
+      <ComboBox Grid.Row="1" Grid.Column="3" SelectedIndex="{Binding KindIndex}" HorizontalAlignment="Stretch">
+        <ComboBoxItem Content="{loc:T 'Files and directories'}" />
+        <ComboBoxItem Content="{loc:T 'Files only'}" />
+        <ComboBoxItem Content="{loc:T 'Directories only'}" />
+      </ComboBox>
+
+      <TextBlock Grid.Row="2" Classes="label" Text="{loc:T 'Content:'}" />
+      <AutoCompleteBox Grid.Row="2" Grid.Column="1" Text="{Binding ContentText}" ItemsSource="{Binding ContentHistory}" FilterMode="StartsWith"
+                       PlaceholderText="{loc:T 'text to find (empty: name only)'}" />
+      <ComboBox Grid.Row="2" Grid.Column="2" SelectedIndex="{Binding ContentModeIndex}">
+        <ComboBoxItem Content="{loc:T 'Text'}" />
+        <ComboBoxItem Content="{loc:T 'Whole word'}" />
+        <ComboBoxItem Content="{loc:T 'Regex'}" />
+        <ComboBoxItem Content="{loc:T 'Hex bytes'}" />
+      </ComboBox>
+      <StackPanel Grid.Row="2" Grid.Column="3" Orientation="Horizontal" Spacing="8">
+        <CheckBox Content="{loc:T 'Match case'}" IsChecked="{Binding ContentCaseSensitive}" />
+        <CheckBox Content="{loc:T 'Not containing'}" IsChecked="{Binding ContentInvert}" />
+        <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding ContentEncoding}" MinWidth="110" />
+      </StackPanel>
+
+      <TextBlock Grid.Row="3" Classes="label" Text="{loc:T 'Exclude:'}" />
+      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ExcludeDirectories}" PlaceholderText=".git;node_modules;bin;obj" />
+      <TextBlock Grid.Row="3" Grid.Column="2" Classes="label" Text="{loc:T 'Depth:'}" HorizontalAlignment="Right" />
+      <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal" Spacing="8">
+        <TextBox Text="{Binding MaxDepth}" Width="70" PlaceholderText="∞" />
+        <CheckBox Content="{loc:T 'Hidden'}" IsChecked="{Binding IncludeHidden}" />
+        <CheckBox Content="{loc:T 'Follow links'}" IsChecked="{Binding FollowLinks}" />
+      </StackPanel>
+
+      <TextBlock Grid.Row="4" Classes="label" Text="{loc:T 'Size:'}" />
+      <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <TextBox Text="{Binding MinSize}" Width="90" PlaceholderText="min (4K)" />
+        <TextBlock Classes="label" Text="–" />
+        <TextBox Text="{Binding MaxSize}" Width="90" PlaceholderText="max (1G)" />
+      </StackPanel>
+      <TextBlock Grid.Row="4" Grid.Column="2" Classes="label" Text="{loc:T 'Modified:'}" HorizontalAlignment="Right" />
+      <StackPanel Grid.Row="4" Grid.Column="3" Orientation="Horizontal" Spacing="6">
+        <TextBox Text="{Binding ModifiedAfter}" Width="120" PlaceholderText="{loc:T 'from (2024-01-31)'}" />
+        <TextBlock Classes="label" Text="–" />
+        <TextBox Text="{Binding ModifiedBefore}" Width="120" PlaceholderText="{loc:T 'to'}" />
+      </StackPanel>
+
+      <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="12">
+        <CheckBox Content="{loc:T 'Search in results'}" IsChecked="{Binding SearchInResults}" IsEnabled="{Binding CanSearchInResults}" />
+        <CheckBox Content="{loc:T 'Duplicates'}" IsChecked="{Binding FindDuplicates}" />
+        <CheckBox Content="{loc:T 'same name'}" IsChecked="{Binding DuplicatesSameName}" IsEnabled="{Binding FindDuplicates}" />
+        <CheckBox Content="{loc:T 'byte-by-byte check'}" IsChecked="{Binding DuplicatesVerifyBytes}" IsEnabled="{Binding FindDuplicates}" />
+      </StackPanel>
+
+      <StackPanel Grid.Row="6" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+        <Button Content="{loc:T 'Search (Enter)'}" Classes="accent" Command="{Binding StartCommand}" IsEnabled="{Binding !IsRunning}" />
+        <Button Content="{loc:T 'Stop (Esc)'}" Command="{Binding StopCommand}" IsEnabled="{Binding IsRunning}" />
+        <Button Content="{loc:T 'Feed to panel'}" Command="{Binding FeedToPanelCommand}" />
+        <Button Content="{loc:T 'Go to'}" Command="{Binding GoToCommand}" />
+        <Button Content="{loc:T 'Save template…'}" Click="OnSaveTemplate" />
+        <Button Content="{loc:T 'Load template…'}" Click="OnLoadTemplate" />
+      </StackPanel>
+    </Grid>
+
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" Margin="0,6,0,0" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+    <ListBox x:Name="ResultList" Margin="0,10,0,0" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}"
+             DoubleTapped="OnResultDoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SearchResultRow">
+          <Grid ColumnDefinitions="50,*,Auto">
+            <TextBlock Text="{Binding GroupText}" Opacity="0.6" />
+            <TextBlock Grid.Column="1" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="{Binding Detail}" Opacity="0.7" Margin="12,0,0,0" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</rice:RiceWindow>

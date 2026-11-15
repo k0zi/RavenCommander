@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>RavenCommander.Desktop</RootNamespace>
+    <AssemblyName>ravencommander</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest />
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/raven-commander.png" />
+    <EmbeddedResource Include="Assets/help.*.md" LogicalName="%(Filename).md" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="KD.Avalonia.Rice" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RavenCommander.Plugins\RavenCommander.Plugins.csproj" />
+    <ProjectReference Include="..\RavenCommander.PluginHost\RavenCommander.PluginHost.csproj" />
+    <ProjectReference Include="..\RavenCommander.Archives\RavenCommander.Archives.csproj" />
+    <ProjectReference Include="..\RavenCommander.Network\RavenCommander.Network.csproj" />
+    <ProjectReference Include="..\RavenCommander.Core\RavenCommander.Core.csproj" />
+    <ProjectReference Include="..\RavenCommander.Linux\RavenCommander.Linux.csproj" />
+    <InternalsVisibleTo Include="RavenCommander.Desktop.Tests" />
+  </ItemGroup>
+</Project>

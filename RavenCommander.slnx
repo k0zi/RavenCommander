@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RavenCommander.Archives/RavenCommander.Archives.csproj" />
+    <Project Path="src/RavenCommander.Core/RavenCommander.Core.csproj" />
+    <Project Path="src/RavenCommander.Desktop/RavenCommander.Desktop.csproj" />
+    <Project Path="src/RavenCommander.Linux/RavenCommander.Linux.csproj" />
+    <Project Path="src/RavenCommander.Network/RavenCommander.Network.csproj" />
+    <Project Path="src/RavenCommander.PluginHost/RavenCommander.PluginHost.csproj" />
+    <Project Path="src/RavenCommander.Plugins/RavenCommander.Plugins.csproj" />
+    <Project Path="src/RavenCommander.Plugins.Abstractions/RavenCommander.Plugins.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RavenCommander.Core.Tests/RavenCommander.Core.Tests.csproj" />
+    <Project Path="tests/RavenCommander.Desktop.Tests/RavenCommander.Desktop.Tests.csproj" />
+    <Project Path="tests/RavenCommander.Linux.Tests/RavenCommander.Linux.Tests.csproj" />
+    <Project Path="tests/RavenCommander.SamplePlugin/RavenCommander.SamplePlugin.csproj" />
+  </Folder>
+</Solution>

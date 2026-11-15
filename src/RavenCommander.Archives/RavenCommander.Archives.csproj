@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RavenCommander.Archives</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RavenCommander.Core\RavenCommander.Core.csproj" />
+    <InternalsVisibleTo Include="RavenCommander.Linux.Tests" />
+  </ItemGroup>
+</Project>

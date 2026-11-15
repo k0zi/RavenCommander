@@ -1,0 +1,27 @@
+<UserControl xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+             x:Class="RavenCommander.Desktop.Views.TreePanelView"
+             x:DataType="vm:DirectoryTreeViewModel">
+  <UserControl.Styles>
+    <Style Selector="TreeViewItem" x:DataType="vm:DirectoryNode">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+  </UserControl.Styles>
+  <Border BorderBrush="{DynamicResource RiceBorderBrush}" BorderThickness="1" CornerRadius="4"
+          Background="{DynamicResource RiceSurfaceBrush}">
+    <DockPanel Margin="4">
+      <TextBlock DockPanel.Dock="Top" Text="{loc:T 'Directory tree (Tab: in / out, Esc: close)'}" FontSize="12" Opacity="0.7" Margin="4,0,0,4" />
+      <TreeView x:Name="Tree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                SelectionChanged="OnSelectionChanged">
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:DirectoryNode">
+            <TextBlock Text="{Binding Name}" />
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+    </DockPanel>
+  </Border>
+</UserControl>

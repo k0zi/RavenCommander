@@ -1,0 +1,34 @@
+<rice:RiceWindow xmlns:loc="using:RavenCommander.Desktop.Localization"
+        xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:rice="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
+                 xmlns:md="clr-namespace:KD.Avalonia.Rice.Controls.Markdowns;assembly=KD.Avalonia.Rice"
+                 xmlns:vm="clr-namespace:RavenCommander.Desktop.ViewModels"
+                 xmlns:views="clr-namespace:RavenCommander.Desktop.Views"
+                 x:Class="RavenCommander.Desktop.Views.ViewerWindow"
+                 x:DataType="vm:ViewerViewModel"
+                 Title="{Binding Title}" Width="1000" Height="760" MinWidth="480" MinHeight="300">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Margin="10,4" FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+               Text="{loc:T 'Esc close · F7/F3 find/next (Shift: previous) · Ctrl+G go to · H hex · W wrap · E encoding · N/P next/previous file · Ctrl+B bookmark · Alt+B bookmarks · F follow'}" />
+    <TextBlock DockPanel.Dock="Bottom" Margin="10,4" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+    <TextBlock DockPanel.Dock="Bottom" Margin="10,0" Text="{Binding Error}" Foreground="#D9534F" TextWrapping="Wrap"
+               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <Panel>
+      <Grid x:Name="TextHost" ColumnDefinitions="*,Auto">
+        <ItemsControl x:Name="LinesView" ItemsSource="{Binding Lines}" Margin="10,4" ClipToBounds="True">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <SelectableTextBlock Text="{Binding}" FontFamily="monospace" FontSize="13" LineHeight="18"
+                                   TextWrapping="{Binding $parent[Window].((vm:ViewerViewModel)DataContext).Wrap, Converter={x:Static views:ViewConverters.Wrap}}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ScrollBar x:Name="Scroll" Grid.Column="1" Orientation="Vertical" Minimum="0" Maximum="1000" ViewportSize="50"
+                   AllowAutoHide="False" Scroll="OnScroll" />
+      </Grid>
+      <Image x:Name="ImageView" Stretch="Uniform" StretchDirection="DownOnly" Margin="10" IsVisible="False" />
+      <md:MarkdownView x:Name="MarkdownView" Markdown="{Binding MarkdownText}" IsVisible="False" Margin="10" />
+    </Panel>
+  </DockPanel>
+</rice:RiceWindow>
