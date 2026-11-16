@@ -139,6 +139,22 @@ A program a `/usr/lib/ravencommander` alá települ, az indító a `/usr/bin/rav
 **Verziózás:** Nerdbank.GitVersioning, `év.hónap.<git magasság>` formában (`version.json`, jelenleg `26.11`).
 Új hónapban a build-szkript emeli a verziót. Az első commit előtt a verzió `26.11.0~nocommit`.
 
+### Kiadás
+
+A `main` ágra érkező minden push és minden PR lefuttatja a `.github/workflows/build_n_publish.yml` workflow-t:
+build, teszt, majd .deb és .rpm csomag amd64-re és arm64-re, workflow-artifactként feltöltve. GitHub release
+(`v<verzió>`, a csomagokkal) a következők bármelyikével készül:
+
+- **Tag push:** `dotnet nbgv tag` (a HEAD-et `v<a verziója>` taggel jelöli), majd `git push origin v<verzió>`.
+- **github.com:** *Releases → Draft a new release*, új `v<verzió>` tag a `main` ágon. A workflow csak a csomagokat
+  csatolja a már létező release-hez.
+- **Kézi futtatás:** *Actions → Build and publish → Run workflow*, a `publish` bejelölésével. Ez a buildelt commitot
+  `v<verzió>` taggel jelöli és létrehozza a release-t.
+
+A tagnek egyeznie kell az NBGV által az adott commitra számolt verzióval, ezért a `dotnet nbgv tag` parancsot
+használd, ne kézzel válassz számot. A CI nem emeli a hónapot (csak figyelmeztet): az új hónap első buildje előtt
+futtasd helyben a `packaging/build-packages.sh` szkriptet, és commitold a módosult `version.json` fájlt.
+
 ## Licenc
 
 A RavenCommander az [MIT licenc](LICENSE) alatt érhető el. Az ikon és a fejlécképek a szerző saját munkái.
