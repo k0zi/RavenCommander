@@ -5,7 +5,11 @@
 # height becomes the patch number (26.10.0, 26.10.1, ...). When the month changes, version.json is
 # updated to the current year/month first (commit it so the next builds count from there).
 #
-# Usage: [ARCH=arm64] packaging/build-packages.sh [--no-bump] [--skip-tests] [deb|rpm ...]
+# After packaging, tools/check-gnome-integration.sh checks the new package in a headless GNOME Shell (menu
+# entry, icon, window-to-launcher match); an integration error fails the build. It is skipped (with a
+# warning) where it cannot run: no gnome-shell, or a package for another architecture.
+#
+# Usage: [ARCH=arm64] packaging/build-packages.sh [--no-bump] [--skip-tests] [--skip-gnome-check] [deb|rpm ...]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,14 +21,16 @@ NFPM_SHA256=2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
 
 bump=true
 tests=true
+gnome_check=true
 arch="${ARCH:-amd64}"   # amd64 or arm64 (ARCH=arm64 builds the linux-arm64 package)
 formats=()
 for arg in "$@"; do
     case "$arg" in
         --no-bump) bump=false ;;
         --skip-tests) tests=false ;;
+        --skip-gnome-check) gnome_check=false ;;
         deb|rpm) formats+=("$arg") ;;
-        *) echo "Usage: $0 [--no-bump] [--skip-tests] [deb|rpm ...]" >&2; exit 2 ;;
+        *) echo "Usage: $0 [--no-bump] [--skip-tests] [--skip-gnome-check] [deb|rpm ...]" >&2; exit 2 ;;
     esac
 done
 [[ ${#formats[@]} -gt 0 ]] || formats=(deb rpm)
@@ -99,3 +105,23 @@ for format in "${formats[@]}"; do
     "$nfpm" package --config "$ROOT/packaging/nfpm.yaml" --packager "$format" --target "$OUT/"
 done
 ls -1 "$OUT"
+
+# ── GNOME integration check of the fresh package ──
+if $gnome_check; then
+    # Prefer the .deb of this build (dpkg-deb unpacks it everywhere); the .rpm has the same contents (one nfpm.yaml).
+    if [[ " ${formats[*]} " == *" deb "* ]]; then
+        check_pkg="$(ls -t "$OUT"/ravencommander*_"$arch".deb 2>/dev/null | head -n 1 || true)"
+    else
+        check_pkg="$(ls -t "$OUT"/ravencommander*."$( [[ $arch == amd64 ]] && echo x86_64 || echo aarch64 )".rpm 2>/dev/null | head -n 1 || true)"
+    fi
+    echo "GNOME integration check: $(basename "$check_pkg")"
+    set +e
+    "$ROOT/tools/check-gnome-integration.sh" "$check_pkg"
+    rc=$?
+    set -e
+    case $rc in
+        0) ;;
+        77) echo "warning: GNOME integration check skipped (see SKIP above)" >&2 ;;
+        *) echo "error: the package fails the GNOME integration check; fix it or pass --skip-gnome-check" >&2; exit 1 ;;
+    esac
+fi

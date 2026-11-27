@@ -130,11 +130,19 @@ marad. A szalag a **Fájl → Szalag szerkesztése** paranccsal módosítható.
 packaging/build-packages.sh              # teszt, self-contained publish, .deb + .rpm (amd64) az artifacts/packages alá
 ARCH=arm64 packaging/build-packages.sh   # ugyanez linux-arm64-re
 packaging/build-packages.sh --skip-tests
+tools/check-gnome-integration.sh artifacts/packages/ravencommander_<verzió>_amd64.deb   # GNOME-ellenőrzés kézzel
 sudo packaging/install.sh                # a legfrissebb csomag telepítése apt/dnf/zypper használatával
 ```
 
 A program a `/usr/lib/ravencommander` alá települ, az indító a `/usr/bin/ravencommander`. A csomaghoz tartozik
-`.desktop` fájl (könyvtárak megnyitására is) és ikonok.
+`.desktop` fájl (könyvtárak megnyitására is) és ikonok; telepítés és eltávolítás után a csomag frissíti a menü- és
+ikongyorsítótárat (`packaging/refresh-desktop-caches.sh`).
+
+**GNOME-ellenőrzés:** a `build-packages.sh` a végén a friss csomagot egy fej nélküli GNOME Shellben ellenőrzi
+(`tools/check-gnome-integration.sh`): érvényes-e a `.desktop` fájl, megvannak-e az ikonok, látja-e a menü a bejegyzést,
+a menübejegyzés ikonja a csomag ikonjára mutat-e, és a futó ablakot a GNOME a `ravencommander.desktop`-hoz köti-e
+(különben a dockban általános ikon jelenik meg). Hiba esetén a build leáll; `gnome-shell` nélkül vagy idegen
+architektúrájú csomagnál figyelmeztetéssel kimarad. Kihagyás: `--skip-gnome-check`.
 
 **Verziózás:** Nerdbank.GitVersioning, `év.hónap.<git magasság>` formában (`version.json`, jelenleg `26.11`).
 Új hónapban a build-szkript emeli a verziót. Az első commit előtt a verzió `26.11.0~nocommit`.

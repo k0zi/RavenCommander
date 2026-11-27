@@ -16,6 +16,11 @@ description: |-
   Two-panel keyboard-driven file manager for Linux
   Combines the Total Commander and Midnight Commander workflows: tabs, archives, SFTP/FTP, search, viewer, editor, sync, terminal and plugins.
 
+scripts:
+  # menu + icon cache refresh (GUI apps only)
+  postinstall: packaging/refresh-desktop-caches.sh
+  postremove: packaging/refresh-desktop-caches.sh
+
 contents:
   # type: tree keeps the directory structure (a trailing-slash glob flattens subfolders and collides).
   - src: artifacts/stage/app
