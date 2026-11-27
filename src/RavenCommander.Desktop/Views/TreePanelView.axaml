@@ -10,8 +10,7 @@
       <Setter Property="MinHeight" Value="22" />
     </Style>
   </UserControl.Styles>
-  <Border BorderBrush="{DynamicResource RiceBorderBrush}" BorderThickness="1" CornerRadius="4"
-          Background="{DynamicResource RiceSurfaceBrush}">
+  <Border Classes="surface" BorderBrush="{DynamicResource RiceBorderBrush}" BorderThickness="1" CornerRadius="4">
     <DockPanel Margin="4">
       <TextBlock DockPanel.Dock="Top" Text="{loc:T 'Directory tree (Tab: in / out, Esc: close)'}" FontSize="12" Opacity="0.7" Margin="4,0,0,4" />
       <TreeView x:Name="Tree" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected, Mode=TwoWay}"

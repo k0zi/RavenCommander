@@ -1,6 +1,7 @@
 using RavenCommander.Core.Localization;
 using Avalonia;
 using KD.Avalonia.Rice;
+using KD.Avalonia.Rice.Controls;
 using KD.Avalonia.Rice.Options;
 using KD.Avalonia.Rice.Theming;
 
@@ -45,6 +46,8 @@ internal static class Program
                     // the title bar, the window (taskbar) icon and the about dialog all take it from here
                     IconUri = "avares://ravencommander/Assets/raven-commander.png",
                 };
+                // the soft accent gradient behind every window (Rice's default, set here so it stays the default)
+                o.WindowMaterial = RiceWindowMaterial.Gradient;
                 o.SupportedThemes = [.. BuiltInThemes.All];
                 o.DefaultThemeId = "ubuntu";
             })

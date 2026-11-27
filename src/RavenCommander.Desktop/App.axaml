@@ -1,11 +1,20 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:rice="clr-namespace:KD.Avalonia.Rice;assembly=KD.Avalonia.Rice"
+             xmlns:ricec="clr-namespace:KD.Avalonia.Rice.Controls;assembly=KD.Avalonia.Rice"
              x:Class="RavenCommander.Desktop.App"
              Name="RavenCommander"
              RequestedThemeVariant="Default">
   <Application.Styles>
     <rice:RiceStyles />
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <!-- the own surfaces (file panels, preview, directory tree): opaque on a solid window, translucent over the
+         gradient background like Rice's own cards and ribbon -->
+    <Style Selector="Border.surface">
+      <Setter Property="Background" Value="{DynamicResource RiceSurfaceBrush}" />
+    </Style>
+    <Style Selector="ricec|RiceWindow:gradient Border.surface">
+      <Setter Property="Background" Value="{DynamicResource RiceGradientSurfaceBrush}" />
+    </Style>
   </Application.Styles>
 </Application>

@@ -156,7 +156,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Border x:Name="Frame" Classes="panel" Classes.active="{Binding IsActive}" Background="{DynamicResource RiceSurfaceBrush}">
+  <Border x:Name="Frame" Classes="panel surface" Classes.active="{Binding IsActive}">
     <Grid RowDefinitions="Auto,Auto,*,Auto">
       <!-- location: breadcrumb, or an editable path box (Ctrl+L) -->
       <Panel Grid.Row="0" Margin="6,4">
