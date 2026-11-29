@@ -167,6 +167,7 @@ public static class CommandIds
     public const string HistoryBack = "panel.back";
     public const string HistoryForward = "panel.forward";
     public const string ToggleHidden = "panel.toggleHidden";
+    public const string ToggleFileIcons = "panel.toggleIcons";
     public const string SortByName = "panel.sortName";
     public const string SortByExtension = "panel.sortExtension";
     public const string SortByModified = "panel.sortModified";

@@ -29,7 +29,10 @@
                               Background="Transparent"
                               Classes.ruled="{Binding HasRuleBrush}"
                               ToolTip.Tip="{Binding Tooltip}">
-            <TextBlock Classes="cell name" Text="{Binding Name}" />
+            <DockPanel>
+              <TextBlock Classes="glyph icon" DockPanel.Dock="Left" Text="{Binding Icon}" />
+              <TextBlock Classes="cell name" Text="{Binding Name}" />
+            </DockPanel>
             <TextBlock views:ColumnsPanel.Column="Extension" Classes="cell" Text="{Binding Extension}" />
             <TextBlock views:ColumnsPanel.Column="Size" Classes="cell" TextAlignment="Right" Text="{Binding SizeText}" />
             <TextBlock views:ColumnsPanel.Column="Date" Classes="cell" TextAlignment="Right" Text="{Binding DateText}" />
@@ -59,6 +62,7 @@
                      Background="Transparent"
                      Classes.ruled="{Binding HasRuleBrush}"
                      ToolTip.Tip="{Binding Tooltip}">
+            <TextBlock Classes="glyph icon" DockPanel.Dock="Left" Text="{Binding Icon}" />
             <TextBlock Classes="cell name" Text="{Binding FullName}" />
           </DockPanel>
         </DataTemplate>
@@ -85,7 +89,7 @@
                       ToolTip.Tip="{Binding Tooltip}">
             <Panel Height="96">
               <Image Source="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Stretch="Uniform" />
-              <TextBlock Text="{Binding TileGlyph}" FontSize="40" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <TextBlock Classes="glyph" Text="{Binding Icon}" FontSize="48" HorizontalAlignment="Center" VerticalAlignment="Center"
                          IsVisible="{Binding !HasThumbnail}" />
             </Panel>
             <TextBlock Classes="cell name" Text="{Binding FullName}" TextAlignment="Center" HorizontalAlignment="Center"
@@ -140,6 +144,30 @@
       <Setter Property="Foreground" Value="#E0443E" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
+    <!-- file icons (bundled Nerd Font): the color of the file type, unless a color rule or the mark colors the row -->
+    <Style Selector="TextBlock.glyph" x:DataType="vm:PanelRowViewModel">
+      <Setter Property="FontFamily" Value="{StaticResource FileIconFont}" />
+      <Setter Property="Foreground" Value="{Binding IconBrush}" />
+    </Style>
+    <Style Selector="TextBlock.icon">
+      <Setter Property="Width" Value="{Binding $self.FontSize, Converter={x:Static views:PanelView.IconWidth}}" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Panel).row.ruled TextBlock.glyph" x:DataType="vm:PanelRowViewModel">
+      <Setter Property="Foreground" Value="{Binding RuleBrush}" />
+    </Style>
+    <Style Selector=":is(Panel).row.hidden TextBlock.glyph">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector=":is(Panel).row.marked TextBlock.glyph">
+      <Setter Property="Foreground" Value="#E0443E" />
+    </Style>
+    <!-- the file icons switched off (the tiles keep theirs: without a picture there is nothing else on them) -->
+    <Style Selector=".noicons TextBlock.icon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="Button.header">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -149,6 +177,12 @@
       <Setter Property="Opacity" Value="0.7" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.nameheader">
+      <Setter Property="Margin" Value="{Binding $parent[UserControl].FontSize, Converter={x:Static views:PanelView.NameHeaderIndent}}" />
+    </Style>
+    <Style Selector=".noicons Button.nameheader">
+      <Setter Property="Margin" Value="0" />
     </Style>
     <Style Selector="TextBlock.header">
       <Setter Property="Opacity" Value="0.7" />
@@ -173,7 +207,7 @@
       </Panel>
       <!-- column headers (P05): drag a header sideways to move it, its right edge to resize it -->
       <views:ColumnsPanel x:Name="Header" Grid.Row="1" Margin="12,0,12,2" Layout="{Binding Columns}" IsVisible="{Binding IsDetailed}">
-        <Button Classes="header" Content="{Binding NameHeader}"
+        <Button Classes="header nameheader" Content="{Binding NameHeader}"
                 Command="{Binding SortByCommand}" CommandParameter="{x:Static core:PanelSortKey.Name}" />
         <Panel views:ColumnsPanel.Column="Extension">
           <Button Classes="header column" Tag="Extension" Content="{Binding ExtensionHeader}" AutomationProperties.Name="{loc:T 'Extension'}"

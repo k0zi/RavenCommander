@@ -455,6 +455,25 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Nerd Font icons before the file names (saved in the settings).</summary>
+    public bool ShowFileIcons
+    {
+        get => Settings.App.ShowFileIcons;
+        set
+        {
+            if (value == ShowFileIcons)
+                return;
+            try
+            {
+                Settings.SaveApp(Settings.App with { ShowFileIcons = value });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+            OnPropertyChanged();
+        }
+    }
+
     public double PanelFontSize => 14 * Zoom;
     public double TerminalFontSize => 13 * Zoom;
 

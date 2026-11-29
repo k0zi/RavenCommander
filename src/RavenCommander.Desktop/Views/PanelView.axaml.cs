@@ -15,6 +15,18 @@ public partial class PanelView : UserControl
     /// <summary>Width of a tile of the thumbnail view (P04).</summary>
     public const double TileWidth = 104;
 
+    /// <summary>The slot of the file icon before a name: a bit wider than the text, so the names line up.</summary>
+    public static double IconSlot(double fontSize) => Math.Ceiling(fontSize * 1.4);
+
+    private const double IconGap = 6;
+
+    /// <summary>Width of the icon slot for the row's font size.</summary>
+    public static readonly Avalonia.Data.Converters.FuncValueConverter<double, double> IconWidth = new(IconSlot);
+
+    /// <summary>Shifts the name header right over the names, past the icons of the rows.</summary>
+    public static readonly Avalonia.Data.Converters.FuncValueConverter<double, Thickness> NameHeaderIndent =
+        new(size => new Thickness(IconSlot(size) + IconGap, 0, 0, 0));
+
     public PanelView()
     {
         InitializeComponent();

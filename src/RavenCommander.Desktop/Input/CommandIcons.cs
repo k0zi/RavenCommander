@@ -63,6 +63,7 @@ public static class CommandIcons
         [C.SortThenBy] = MaterialIconKind.Sort,
         [C.SortByField] = MaterialIconKind.Puzzle,
         [C.ToggleHidden] = MaterialIconKind.EyeOff,
+        [C.ToggleFileIcons] = MaterialIconKind.FileImageOutline,
         [C.ViewFilter] = MaterialIconKind.Filter,
         [C.ViewAll] = MaterialIconKind.FilterOff,
         [C.QuickFilterMode] = MaterialIconKind.KeyboardOutline,

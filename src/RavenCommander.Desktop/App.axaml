@@ -5,6 +5,10 @@
              x:Class="RavenCommander.Desktop.App"
              Name="RavenCommander"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <!-- file icons of the panels: the bundled Symbols Nerd Font (Assets/Fonts) -->
+    <FontFamily x:Key="FileIconFont">avares://ravencommander/Assets/Fonts#Symbols Nerd Font</FontFamily>
+  </Application.Resources>
   <Application.Styles>
     <rice:RiceStyles />
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />

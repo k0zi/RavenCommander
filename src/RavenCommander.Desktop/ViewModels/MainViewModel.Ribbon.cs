@@ -46,6 +46,7 @@ public sealed partial class MainViewModel
     public bool? IsChecked(string commandId) => commandId switch
     {
         CommandIds.ToggleHidden => Active.Model.ShowHidden,
+        CommandIds.ToggleFileIcons => ShowFileIcons,
         CommandIds.ViewBrief => Active.IsBrief,
         CommandIds.ViewFull => Active.IsDetailed,
         CommandIds.ViewThumbnails => Active.IsThumbnails,

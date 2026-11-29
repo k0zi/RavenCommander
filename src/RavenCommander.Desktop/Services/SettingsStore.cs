@@ -91,6 +91,8 @@ public sealed record AppSettings
     ];
     public List<CommandSequence> Sequences { get; init; } = [];
     public List<ViewProfileRule> ViewProfiles { get; init; } = [];
+    /// <summary>Nerd Font icons before the file names of the panels.</summary>
+    public bool ShowFileIcons { get; init; } = true;
     /// <summary>U06: scale of the panel and terminal text (1 = default).</summary>
     public double Zoom { get; init; } = 1;
     /// <summary>U04: the language code; empty = the system language.</summary>

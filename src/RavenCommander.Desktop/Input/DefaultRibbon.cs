@@ -108,6 +108,7 @@ public static class DefaultRibbon
             new("Show",
             [
                 new(C.ToggleHidden, S.Large),
+                new(C.ToggleFileIcons, S.Medium),
                 new(C.ViewFilter, S.Medium, "Filter…"),
                 new(C.ViewAll, S.Medium, "All files"),
                 new(C.QuickFilterMode, S.Medium, "Typing mode"),

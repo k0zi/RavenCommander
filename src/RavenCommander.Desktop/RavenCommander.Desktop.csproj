@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets/raven-commander.png" />
+    <AvaloniaResource Include="Assets/Fonts/*.ttf" />
     <EmbeddedResource Include="Assets/help.*.md" LogicalName="%(Filename).md" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>

@@ -122,6 +122,7 @@ marad. A szalag a **Fájl → Szalag szerkesztése** paranccsal módosítható.
 | `~/.config/RavenCommander/lang/<kód>.json` | Saját fordítások: angol szöveg → fordítás; a beépített katalógus azonos kulcsait írja felül |
 | `~/.config/RavenCommander/settings.json` → `Language`, `Ribbon`, `RibbonMinimized` | Nyelv (üres: a rendszeré), szerkesztett szalag |
 | `~/.config/RavenCommander/settings.json` → `UserMenu`, `Sequences`, `ViewProfiles`, `FunctionBar`, `Zoom`, `KeyProfile`, `RestoreSession` | Felhasználói menü, parancssorozatok, nézetprofilok, funkciógombsor |
+| `~/.config/RavenCommander/settings.json` → `ShowFileIcons` | Nerd Font fájlikonok a nevek előtt (alapból be; a szalagon: Nézet → „Fájlikonok”) |
 | `~/.local/state/RavenCommander/jobs/` | Futó másolás, mozgatás, törlés naplója; a befejezett feladaté törlődik |
 
 ## Csomagolás
@@ -168,7 +169,7 @@ futtasd helyben a `packaging/build-packages.sh` szkriptet, és commitold a módo
 A RavenCommander az [MIT licenc](LICENSE) alatt érhető el. Az ikon és a fejlécképek a szerző saját munkái.
 
 A csomagok és a self-contained build harmadik féltől származó összetevőket is terjesztenek (.NET runtime, Avalonia,
-SkiaSharp, HarfBuzzSharp, Inter betűtípus, Material Design Icons, SharpCompress, FluentFTP, SSH.NET, BouncyCastle,
+SkiaSharp, HarfBuzzSharp, Inter betűtípus, Symbols Nerd Font, Material Design Icons, SharpCompress, FluentFTP, SSH.NET, BouncyCastle,
 Tmds.DBus és mások). Ezek a saját licencük alatt maradnak, lásd [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 és a [`licenses/`](licenses/) könyvtárat. Telepítés után: `/usr/share/doc/ravencommander/` (deb),
 `/usr/share/licenses/ravencommander/` (rpm).

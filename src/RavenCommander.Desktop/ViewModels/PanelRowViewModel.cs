@@ -69,14 +69,15 @@ public sealed partial class PanelRowViewModel(PanelItem item) : ObservableObject
 
     public bool HasThumbnail => Thumbnail is not null;
 
-    /// <summary>Icon text of the tile when there is no picture.</summary>
-    public string TileGlyph => Item switch
-    {
-        { IsParentLink: true } => "⤴",
-        { IsDirectoryLike: true } => "📁",
-        { Entry.IsBrokenLink: true } => "⚠",
-        _ => "📄",
-    };
+    private FileIcon? _icon;
+
+    private FileIcon FileIcon => _icon ??= FileIcons.Of(Item);
+
+    /// <summary>The Nerd Font glyph before the name (and on a tile without a picture).</summary>
+    public string Icon => FileIcon.Glyph;
+
+    /// <summary>The color of the file type; color rules, marks and broken links override it in the view.</summary>
+    public Avalonia.Media.IBrush? IconBrush => BrushOf(FileIcon.Color);
 
     /// <summary>ls-style permissions (P04 column).</summary>
     public string ModeText => Item.IsParentLink ? string.Empty : PreviewViewModel.ModeString(Item.Entry);

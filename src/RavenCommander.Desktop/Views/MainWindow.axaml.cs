@@ -95,6 +95,7 @@ public partial class MainWindow : RiceWindow
             };
             BuildFunctionBar();
             ApplyZoom();
+            ApplyFileIcons();
         }
         ApplyLayout();
     }
@@ -108,6 +109,8 @@ public partial class MainWindow : RiceWindow
             ApplyLayout();
         if (e.PropertyName is nameof(MainViewModel.PanelFontSize) or nameof(MainViewModel.Zoom))
             ApplyZoom();
+        if (e.PropertyName == nameof(MainViewModel.ShowFileIcons))
+            ApplyFileIcons();
         if (e.PropertyName == nameof(MainViewModel.IsTerminalVisible) && _vm is { IsTerminalVisible: true } vm)
             Terminal.DataContext = vm.Terminal;
         if (e.PropertyName == nameof(MainViewModel.KeyMap))
@@ -397,6 +400,15 @@ public partial class MainWindow : RiceWindow
             return;
         LeftSideView.FontSize = _vm.PanelFontSize;
         RightSideView.FontSize = _vm.PanelFontSize;
+    }
+
+    /// <summary>The panels hide their file icons under the "noicons" class.</summary>
+    private void ApplyFileIcons()
+    {
+        if (_vm is null)
+            return;
+        LeftSideView.Classes.Set("noicons", !_vm.ShowFileIcons);
+        RightSideView.Classes.Set("noicons", !_vm.ShowFileIcons);
     }
 
     private PanelSideView PassiveSideView => _vm?.ActiveSide == _vm?.RightSide ? LeftSideView : RightSideView;

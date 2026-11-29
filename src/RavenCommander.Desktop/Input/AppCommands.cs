@@ -53,6 +53,7 @@ public static class AppCommands
         Add(registry, CommandIds.HistoryBack, "Back", vm => vm.Active.Model.GoBackAsync(), "P02");
         Add(registry, CommandIds.HistoryForward, "Forward", vm => vm.Active.Model.GoForwardAsync(), "P02");
         Add(registry, CommandIds.ToggleHidden, "Hidden files", vm => vm.ToggleHiddenAsync(), "P06");
+        Add(registry, CommandIds.ToggleFileIcons, "File icons", vm => vm.ShowFileIcons = !vm.ShowFileIcons, "P04");
         Add(registry, CommandIds.SortByName, "Sort by name", vm => vm.Active.Model.SortBy(PanelSortKey.Name), "P05");
         Add(registry, CommandIds.SortByExtension, "Sort by extension", vm => vm.Active.Model.SortBy(PanelSortKey.Extension), "P05");
         Add(registry, CommandIds.SortByModified, "Sort by date", vm => vm.Active.Model.SortBy(PanelSortKey.Modified), "P05");
