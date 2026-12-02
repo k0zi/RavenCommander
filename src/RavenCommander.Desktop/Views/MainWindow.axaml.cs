@@ -35,6 +35,15 @@ public partial class MainWindow : RiceWindow
         // Tunnel: the panel key map sees keys before the list or other controls handle them.
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, OnPreviewTextInput, RoutingStrategies.Tunnel);
+        // Shift released: the next Shift + cursor key decides again whether it marks or unmarks (TC)
+        AddHandler(KeyUpEvent, (_, e) =>
+        {
+            if (e.Key is Key.LeftShift or Key.RightShift && _vm is { } vm)
+            {
+                vm.Left.Model.EndMarkPaint();
+                vm.Right.Model.EndMarkPaint();
+            }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
         Opened += async (_, _) =>
         {
             FocusActivePanel();

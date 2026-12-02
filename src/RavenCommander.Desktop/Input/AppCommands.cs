@@ -127,6 +127,17 @@ public static class AppCommands
             canExecute: vm => vm.Active.IsBrief || vm.Active.IsThumbnails);
         Add(registry, CommandIds.CursorColumnRight, "Next column", vm => vm.Active.Model.MoveCursor(vm.Active.IsThumbnails ? 1 : vm.Active.PageSize), "P04",
             canExecute: vm => vm.Active.IsBrief || vm.Active.IsThumbnails);
+        // TC: Shift + cursor keys mark (or unmark, by the first item) what the cursor passes
+        Add(registry, CommandIds.MarkUp, "Mark and move up", vm => vm.Active.Model.MarkAndMove(vm.Active.IsThumbnails ? -vm.Active.TilesPerRow : -1), "P07");
+        Add(registry, CommandIds.MarkDown, "Mark and move down", vm => vm.Active.Model.MarkAndMove(vm.Active.IsThumbnails ? vm.Active.TilesPerRow : 1), "P07");
+        Add(registry, CommandIds.MarkPageUp, "Mark a page up", vm => vm.Active.Model.MarkAndMove(-Math.Max(1, vm.Active.PageSize - 1)), "P07");
+        Add(registry, CommandIds.MarkPageDown, "Mark a page down", vm => vm.Active.Model.MarkAndMove(Math.Max(1, vm.Active.PageSize - 1)), "P07");
+        Add(registry, CommandIds.MarkHome, "Mark to the top", vm => vm.Active.Model.MarkTo(0), "P07");
+        Add(registry, CommandIds.MarkEnd, "Mark to the end", vm => vm.Active.Model.MarkTo(int.MaxValue), "P07");
+        Add(registry, CommandIds.MarkColumnLeft, "Mark the previous column", vm => vm.Active.Model.MarkAndMove(vm.Active.IsThumbnails ? -1 : -vm.Active.PageSize), "P07",
+            canExecute: vm => vm.Active.IsBrief || vm.Active.IsThumbnails);
+        Add(registry, CommandIds.MarkColumnRight, "Mark the next column", vm => vm.Active.Model.MarkAndMove(vm.Active.IsThumbnails ? 1 : vm.Active.PageSize), "P07",
+            canExecute: vm => vm.Active.IsBrief || vm.Active.IsThumbnails);
 
         // M2: viewer, editor, search, compare, tools (V01–V04, S01–S05, P10, F07–F10)
         Add(registry, CommandIds.View, "Viewer", vm => vm.ViewAsync(), "V01", "V02");

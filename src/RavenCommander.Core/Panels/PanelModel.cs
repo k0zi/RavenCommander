@@ -19,6 +19,8 @@ public sealed class PanelModel : IDisposable
     private readonly List<HistoryEntry> _back = [];
     private readonly List<HistoryEntry> _forward = [];
     private HashSet<FileName> _savedSelection = [];
+    /// <summary>TC Shift+cursor marking: true marks, false unmarks the passed items; null until the first Shift move.</summary>
+    private bool? _paintMark;
     private CancellationTokenSource? _loadCts;
     private IDirectoryWatch? _watch;
     private Timer? _watchDebounce;
@@ -368,14 +370,17 @@ public sealed class PanelModel : IDisposable
                     PanelSorter.Sort(items, Sort); // the order changed while loading
                 if (!sameLocation)
                     Filter = null; // a quick filter belongs to one directory
+                var oldItems = Items;
+                var oldCursor = CursorIndex;
                 _unfiltered = items;
                 Items = ApplyFilter(items);
+                _paintMark = null;
                 Space = space;
                 if (!keepSelection || !sameLocation)
                     _selection.Clear();
                 else
                     _selection.IntersectWith(items.Select(i => i.Name));
-                CursorIndex = FindIndex(focus) ?? 0;
+                CursorIndex = FindIndex(focus) ?? (sameLocation ? NearestSurvivor(oldItems, oldCursor) : 0);
                 if (!sameLocation)
                     RestartWatch(provider);
                 ListingChanged?.Invoke();
@@ -426,6 +431,27 @@ public sealed class PanelModel : IDisposable
         return null;
     }
 
+    /// <summary>
+    /// The cursor after a reload whose cursor item is gone (deleted, moved away): the first item of the old
+    /// listing from the old cursor on that is still listed, else the nearest one before it, so the cursor stays in place.
+    /// </summary>
+    private int NearestSurvivor(IReadOnlyList<PanelItem> oldItems, int oldCursor)
+    {
+        if (Items.Count == 0)
+            return 0;
+        var index = new Dictionary<(FileName, bool), int>(Items.Count);
+        for (var i = 0; i < Items.Count; i++)
+            index.TryAdd((Items[i].Name, Items[i].IsParentLink), i);
+        var start = Math.Clamp(oldCursor, 0, Math.Max(0, oldItems.Count - 1));
+        for (var i = start; i < oldItems.Count; i++)
+            if (index.TryGetValue((oldItems[i].Name, oldItems[i].IsParentLink), out var found))
+                return found;
+        for (var i = start - 1; i >= 0; i--)
+            if (index.TryGetValue((oldItems[i].Name, oldItems[i].IsParentLink), out var found))
+                return found;
+        return Math.Clamp(oldCursor, 0, Items.Count - 1);
+    }
+
     private void RestartWatch(IFileSystemProvider provider)
     {
         _watch?.Dispose();
@@ -451,6 +477,7 @@ public sealed class PanelModel : IDisposable
 
     public void SetCursor(int index)
     {
+        _paintMark = null;
         if (Items.Count == 0)
             return;
         var clamped = Math.Clamp(index, 0, Items.Count - 1);
@@ -468,9 +495,86 @@ public sealed class PanelModel : IDisposable
             SetCursor(i);
     }
 
+    /// <summary>
+    /// Shift+Up/Down/PageUp/PageDown (TC): marks the items the cursor leaves while moving by <paramref name="delta"/>.
+    /// The first Shift move decides from the starting item: unmarked → the passed items get marked,
+    /// marked → they get unmarked; moving back does not undo. At the edge of the list the cursor item itself is set.
+    /// </summary>
+    [Requirement("P07")]
+    public void MarkAndMove(int delta)
+    {
+        if (Items.Count == 0)
+            return;
+        var target = Math.Clamp(CursorIndex + delta, 0, Items.Count - 1);
+        Paint(CursorIndex, target, includeTarget: target == CursorIndex);
+    }
+
+    /// <summary>Shift+Home/End (TC): marks (or unmarks, see <see cref="MarkAndMove"/>) up to and including <paramref name="index"/>.</summary>
+    [Requirement("P07")]
+    public void MarkTo(int index)
+    {
+        if (Items.Count == 0)
+            return;
+        Paint(CursorIndex, Math.Clamp(index, 0, Items.Count - 1), includeTarget: true);
+    }
+
+    /// <summary>Shift released: the next Shift move decides again whether it marks or unmarks.</summary>
+    public void EndMarkPaint() => _paintMark = null;
+
+    private void Paint(int from, int target, bool includeTarget)
+    {
+        var start = Math.Clamp(from, 0, Items.Count - 1);
+        _paintMark ??= !IsSelected(Items[start]);
+        var mark = _paintMark.Value;
+        var step = target >= start ? 1 : -1;
+        var end = includeTarget ? target + step : target;
+        for (var i = start; i != end; i += step)
+            SetMark(Items[i], mark);
+        CursorIndex = target;
+        CursorChanged?.Invoke();
+    }
+
+    private void SetMark(PanelItem item, bool mark)
+    {
+        if (item.IsParentLink)
+            return;
+        if (mark)
+            _selection.Add(item.Name);
+        else
+            _selection.Remove(item.Name);
+    }
+
+    /// <summary>Ctrl+click: the cursor goes to <paramref name="index"/> and that item's mark is toggled.</summary>
+    [Requirement("P07")]
+    public void ToggleMarkAt(int index)
+    {
+        if (index < 0 || index >= Items.Count)
+            return;
+        _paintMark = null;
+        CursorIndex = index;
+        if (Items[index] is { IsParentLink: false } item && !_selection.Remove(item.Name))
+            _selection.Add(item.Name);
+        CursorChanged?.Invoke();
+    }
+
+    /// <summary>Shift+click: marks every item from the cursor to <paramref name="index"/> (both included) and moves the cursor there.</summary>
+    [Requirement("P07")]
+    public void MarkRange(int index)
+    {
+        if (index < 0 || index >= Items.Count)
+            return;
+        _paintMark = null;
+        var from = Math.Clamp(CursorIndex, 0, Items.Count - 1);
+        for (var i = Math.Min(from, index); i <= Math.Max(from, index); i++)
+            SetMark(Items[i], true);
+        CursorIndex = index;
+        CursorChanged?.Invoke();
+    }
+
     /// <summary>Insert: toggles the selection of the item under the cursor and moves down.</summary>
     public void ToggleSelectionAndAdvance()
     {
+        _paintMark = null;
         if (CurrentItem is { IsParentLink: false } item && !_selection.Remove(item.Name))
             _selection.Add(item.Name);
         if (CursorIndex < Items.Count - 1)
@@ -483,6 +587,7 @@ public sealed class PanelModel : IDisposable
     /// <summary>Space (TC): toggles the mark of the cursor item without moving.</summary>
     public void ToggleSelection()
     {
+        _paintMark = null;
         if (CurrentItem is { IsParentLink: false } item && !_selection.Remove(item.Name))
             _selection.Add(item.Name);
         CursorChanged?.Invoke();
@@ -521,6 +626,7 @@ public sealed class PanelModel : IDisposable
     /// <summary>P07: marks every file (and directory) of the listing.</summary>
     public void SelectAll(bool includeDirectories = true)
     {
+        _paintMark = null;
         foreach (var item in Items)
             if (!item.IsParentLink && (includeDirectories || !item.IsDirectoryLike))
                 _selection.Add(item.Name);
@@ -543,6 +649,7 @@ public sealed class PanelModel : IDisposable
     /// <summary>Clears the marking; it can be brought back with <see cref="RestoreSelection"/>.</summary>
     public void ClearSelection()
     {
+        _paintMark = null;
         if (_selection.Count > 0)
             _savedSelection = [.. _selection];
         _selection.Clear();

@@ -142,4 +142,104 @@ public class PanelModelTests
         Assert.Equal("c", panel.CurrentItem?.Name.Display);
         Assert.Equal(["b"], panel.Selection.Select(n => n.Display));
     }
+
+    private async Task<PanelModel> OpenAsync(string path, params string[] names)
+    {
+        _fake.AddDir(path, names);
+        var panel = CreatePanel();
+        await panel.NavigateAsync(Location.LocalFromPath(path)).WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        return panel;
+    }
+
+    private static string[] Marked(PanelModel p) => p.Items.Where(p.IsSelected).Select(i => i.Name.Display).ToArray();
+
+    [Fact, Requirement("P08")]
+    public async Task Deleting_the_cursor_item_keeps_the_cursor_in_place()
+    {
+        using var panel = await OpenAsync("/d", "a", "b", "c", "d");
+        panel.SetCursorTo(FileName.FromString("b")); // index 2
+        _fake.AddDir("/d", "a", "c", "d");
+        await panel.ReloadAsync().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        Assert.Equal(2, panel.CursorIndex);
+        Assert.Equal("c", panel.CurrentItem?.Name.Display);
+
+        panel.SetCursor(int.MaxValue); // the last item goes: the cursor stays on the new last one
+        _fake.AddDir("/d", "a", "c");
+        await panel.ReloadAsync().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        Assert.Equal("c", panel.CurrentItem?.Name.Display);
+    }
+
+    [Fact, Requirement("P08")]
+    public async Task Deleting_several_items_puts_the_cursor_on_the_next_survivor()
+    {
+        using var panel = await OpenAsync("/m", "a", "b", "c", "d", "e");
+        panel.SetCursorTo(FileName.FromString("b"));
+        _fake.AddDir("/m", "a", "e"); // b, c, d moved away
+        await panel.ReloadAsync().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        Assert.Equal("e", panel.CurrentItem?.Name.Display);
+    }
+
+    [Fact, Requirement("P07")]
+    public async Task Shift_moves_mark_what_the_cursor_passes_and_reversing_does_not_undo()
+    {
+        using var panel = await OpenAsync("/p", "a", "b", "c", "d", "e");
+        panel.SetCursorTo(FileName.FromString("b"));
+        panel.MarkAndMove(1);
+        panel.MarkAndMove(1);
+        panel.MarkAndMove(1);
+        Assert.Equal(["b", "c", "d"], Marked(panel));
+        Assert.Equal("e", panel.CurrentItem?.Name.Display);
+        panel.MarkAndMove(-1); // TC paint: still marking
+        Assert.Equal(["b", "c", "d", "e"], Marked(panel));
+        Assert.Equal("d", panel.CurrentItem?.Name.Display);
+    }
+
+    [Fact, Requirement("P07")]
+    public async Task Shift_moves_from_a_marked_item_unmark()
+    {
+        using var panel = await OpenAsync("/u", "a", "b", "c", "d");
+        panel.SelectAll();
+        panel.SetCursorTo(FileName.FromString("b"));
+        panel.MarkAndMove(1);
+        panel.MarkAndMove(1);
+        Assert.Equal(["a", "d"], Marked(panel));
+
+        panel.EndMarkPaint(); // Shift released: "d" is marked, so the next paint unmarks
+        panel.MarkAndMove(1); // at the end: the last item itself
+        Assert.Equal(["a"], Marked(panel));
+    }
+
+    [Fact, Requirement("P07")]
+    public async Task Shift_home_and_end_include_the_last_item_and_skip_the_parent_link()
+    {
+        using var panel = await OpenAsync("/h", "a", "b", "c");
+        panel.SetCursorTo(FileName.FromString("b"));
+        panel.MarkTo(int.MaxValue);
+        Assert.Equal(["b", "c"], Marked(panel));
+        Assert.Equal(3, panel.CursorIndex);
+
+        panel.SetCursorTo(FileName.FromString("a")); // a plain move ends the paint
+        panel.MarkTo(0);
+        Assert.Equal(["a", "b", "c"], Marked(panel));
+        Assert.Equal(0, panel.CursorIndex);
+    }
+
+    [Fact, Requirement("P07")]
+    public async Task Ctrl_click_toggles_and_shift_click_marks_a_range()
+    {
+        using var panel = await OpenAsync("/k", "a", "b", "c", "d", "e");
+        panel.ToggleMarkAt(2);
+        Assert.Equal(["b"], Marked(panel));
+        Assert.Equal(2, panel.CursorIndex);
+        panel.ToggleMarkAt(2);
+        Assert.Empty(Marked(panel));
+
+        panel.SetCursor(4); // d
+        panel.MarkRange(1);
+        Assert.Equal(["a", "b", "c", "d"], Marked(panel));
+        Assert.Equal(1, panel.CursorIndex);
+        panel.MarkRange(0); // ".." is never marked
+        Assert.Equal(0, panel.CursorIndex);
+        Assert.Equal(["a", "b", "c", "d"], Marked(panel));
+    }
 }

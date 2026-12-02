@@ -35,7 +35,13 @@ public partial class PanelView : UserControl
         // drag and drop (F10)
         Files.AddHandler(PointerPressedEvent, OnFilesPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         Files.AddHandler(PointerMovedEvent, OnFilesMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
-        Files.AddHandler(PointerReleasedEvent, (_, _) => _dragStart = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+        Files.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            _dragStart = null;
+            if (_markClick)
+                e.Handled = true; // the list does not change its (single) selection on a marking click
+            _markClick = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
         DragDrop.SetAllowDrop(Files, true);
         Files.AddHandler(DragDrop.DragOverEvent, OnDragOver);
         Files.AddHandler(DragDrop.DropEvent, OnDrop);
@@ -67,9 +73,27 @@ public partial class PanelView : UserControl
 
     private void OnFilesPressed(object? sender, PointerPressedEventArgs e)
     {
-        _dragStart = e.GetCurrentPoint(Files).Properties.IsLeftButtonPressed ? e : null;
+        var left = e.GetCurrentPoint(Files).Properties.IsLeftButtonPressed;
+        _dragStart = left ? e : null;
         _dragOrigin2 = e.GetPosition(Files);
+        _markClick = false;
+        // Ctrl+click toggles the mark of a file, Shift+click marks from the cursor to the clicked file
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        if (!left || Vm is not { } vm || !(shift || e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            || e.Source is not Visual source || source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not { } container
+            || Files.IndexFromContainer(container) is not (>= 0 and var index))
+            return;
+        if (shift)
+            vm.Model.MarkRange(index);
+        else
+            vm.Model.ToggleMarkAt(index);
+        _markClick = true;
+        Files.Focus(NavigationMethod.Pointer);
+        e.Handled = true;
     }
+
+    /// <summary>The press was a Ctrl/Shift marking click: its release is not passed to the list.</summary>
+    private bool _markClick;
 
     private async void OnFilesMoved(object? sender, PointerEventArgs e)
     {

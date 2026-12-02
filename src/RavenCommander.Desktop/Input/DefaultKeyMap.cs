@@ -137,6 +137,15 @@ public static class DefaultKeyMap
         new("Ctrl+Shift+F2", CommandIds.ViewColumns, PanelContext),
         new("Left", CommandIds.CursorColumnLeft, PanelContext),
         new("Right", CommandIds.CursorColumnRight, PanelContext),
+        // TC: Shift + cursor keys mark the items the cursor passes
+        new("Shift+Up", CommandIds.MarkUp, PanelContext),
+        new("Shift+Down", CommandIds.MarkDown, PanelContext),
+        new("Shift+PageUp", CommandIds.MarkPageUp, PanelContext),
+        new("Shift+PageDown", CommandIds.MarkPageDown, PanelContext),
+        new("Shift+Home", CommandIds.MarkHome, PanelContext),
+        new("Shift+End", CommandIds.MarkEnd, PanelContext),
+        new("Shift+Left", CommandIds.MarkColumnLeft, PanelContext),
+        new("Shift+Right", CommandIds.MarkColumnRight, PanelContext),
     ]);
 }
 
@@ -263,4 +272,12 @@ public static class CommandIds
     public const string ViewColumns = "view.columns";
     public const string CursorColumnLeft = "panel.columnLeft";
     public const string CursorColumnRight = "panel.columnRight";
+    public const string MarkUp = "panel.markUp";
+    public const string MarkDown = "panel.markDown";
+    public const string MarkPageUp = "panel.markPageUp";
+    public const string MarkPageDown = "panel.markPageDown";
+    public const string MarkHome = "panel.markHome";
+    public const string MarkEnd = "panel.markEnd";
+    public const string MarkColumnLeft = "panel.markColumnLeft";
+    public const string MarkColumnRight = "panel.markColumnRight";
 }
