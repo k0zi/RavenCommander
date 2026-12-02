@@ -32,6 +32,18 @@ public class TerminalTests
     }
 
     [Fact, Requirement("U03")]
+    public void Nerd_font_icons_take_one_cell_also_beyond_the_basic_plane()
+    {
+        var s = new VtScreen(20, 5);
+        s.Feed("\uE0B0a\U000F0737b");
+        Assert.Equal((0, 4), (s.CursorRow, s.CursorColumn));
+        Assert.Equal('b', s[0, 3].Char);
+        Assert.Equal("\uE0B0a\U000F0737b", s.RowText(0));
+        s.Feed("\x1b[1;3Hx"); // overwriting the icon removes both halves
+        Assert.Equal("\uE0B0axb", s.RowText(0));
+    }
+
+    [Fact, Requirement("U03")]
     public void Colors_alternate_screen_scroll_region_and_osc()
     {
         var s = new VtScreen(20, 6);

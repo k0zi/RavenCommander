@@ -12,7 +12,7 @@ namespace RavenCommander.Desktop.Views;
 
 /// <summary>
 /// U03: draws a <see cref="VtScreen"/> (monospace grid, colors, cursor) and sends keys and text to the
-/// terminal. The mouse wheel scrolls back; Ctrl+Shift+C / Ctrl+Shift+V copy the screen text and paste.
+/// terminal. Nerd Font icons come from the bundled font, fitted to the grid. The mouse wheel scrolls back; Ctrl+Shift+C / Ctrl+Shift+V copy the screen text and paste.
 /// </summary>
 public sealed class TerminalView : Control
 {
@@ -24,6 +24,11 @@ public sealed class TerminalView : Control
     ];
 
     public static readonly StyledProperty<double> FontSizeProperty = AvaloniaProperty.Register<TerminalView, double>(nameof(FontSize), 13);
+
+    /// <summary>The outlines of the icons drawn so far, at <see cref="IconEm"/>.</summary>
+    private readonly Dictionary<string, (Geometry Outline, double LineHeight)> _icons = [];
+    private readonly List<(int Column, string Text, Color Color, bool Wide)> _rowIcons = [];
+    private const double IconEm = 100;
 
     private Size _cell;
     private bool _invalidatePosted;
@@ -122,6 +127,52 @@ public sealed class TerminalView : Control
         return Color.FromRgb(gray, gray, gray);
     }
 
+    private static Color TextColor(Cell cell)
+    {
+        var inverse = cell.Style.HasFlag(CellStyle.Inverse);
+        var color = ToColor(inverse ? cell.Background : cell.Foreground, !inverse);
+        return cell.Style.HasFlag(CellStyle.Dim) ? Color.FromArgb(0xA0, color.R, color.G, color.B) : color;
+    }
+
+    /// <summary>Private use characters: the icons of the Nerd Fonts.</summary>
+    private static bool IsIcon(Cell cell) => cell.Low != '\0' || cell.Char is >= '\uE000' and <= '\uF8FF';
+
+    /// <summary>Powerline separators: they fill their cell so that they join the colored segments next to them.</summary>
+    private static bool IsSeparator(string icon) => icon[0] is >= '\uE0B0' and <= '\uE0BF';
+
+    /// <summary>Draws an icon in its cell; a wide one may use the next cell too when that is empty.</summary>
+    private void DrawIcon(DrawingContext context, string icon, Point origin, bool wide, IBrush brush)
+    {
+        if (!_icons.TryGetValue(icon, out var glyph))
+        {
+            var font = Application.Current?.FindResource("FileIconFont") as FontFamily ?? Mono.FontFamily;
+            var text = new FormattedText(icon, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(font), IconEm, Brushes.White);
+            _icons[icon] = glyph = (text.BuildGeometry(default) ?? new StreamGeometry(), text.Height);
+        }
+        var ink = glyph.Outline.Bounds;
+        if (ink.Width <= 0 || ink.Height <= 0)
+            return;
+        Matrix transform;
+        if (IsSeparator(icon))
+        {
+            transform = Matrix.CreateTranslation(-ink.X, -ink.Y)
+                * Matrix.CreateScale(_cell.Width / ink.Width, _cell.Height / ink.Height)
+                * Matrix.CreateTranslation(origin.X, origin.Y);
+        }
+        else
+        {
+            var room = wide ? 2 * _cell.Width : _cell.Width;
+            var scale = Math.Min(FontSize / IconEm, Math.Min(room / ink.Width, _cell.Height / ink.Height));
+            // centered in the cell; an icon wider than that starts at its left edge
+            var x = origin.X + Math.Max(0, (_cell.Width - ink.Width * scale) / 2);
+            var y = origin.Y + (_cell.Height - glyph.LineHeight * scale) / 2 + ink.Y * scale;
+            y = Math.Clamp(y, origin.Y, origin.Y + _cell.Height - ink.Height * scale);
+            transform = Matrix.CreateTranslation(-ink.X, -ink.Y) * Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(x, y);
+        }
+        using (context.PushTransform(transform))
+            context.DrawGeometry(brush, null, glyph.Outline);
+    }
+
     public override void Render(DrawingContext context)
     {
         context.FillRectangle(new SolidColorBrush(ToColor(-1, false)), new Rect(Bounds.Size));
@@ -156,11 +207,20 @@ public sealed class TerminalView : Control
                         var c = line != null ? line[column] : screen[source, column];
                         if (c.Foreground != first.Foreground || c.Background != first.Background || c.Style != first.Style)
                             break;
-                        text.Append(c.Char == '\0' ? ' ' : c.Char);
+                        if (IsIcon(c))
+                        {
+                            // drawn after the row: an icon may reach over the background of the next cell
+                            var next = column + 1 >= Math.Min(columns, screen.Columns) ? default(Cell?)
+                                : line != null ? line[column + 1] : screen[source, column + 1];
+                            _rowIcons.Add((column, c.Low == '\0' ? c.Char.ToString() : new string([c.Char, c.Low]),
+                                TextColor(c), next is { Char: ' ' or '\0' }));
+                            text.Append(' ');
+                        }
+                        else
+                            text.Append(c.Char == '\0' ? ' ' : c.Char);
                         column++;
                     }
                     var inverse = first.Style.HasFlag(CellStyle.Inverse);
-                    var fg = ToColor(inverse ? first.Background : first.Foreground, !inverse);
                     var bg = ToColor(inverse ? first.Foreground : first.Background, inverse);
                     if (first.Background >= 0 || inverse)
                         context.FillRectangle(new SolidColorBrush(bg), new Rect(start * _cell.Width, y, (column - start) * _cell.Width, _cell.Height));
@@ -170,11 +230,14 @@ public sealed class TerminalView : Control
                     var formatted = new FormattedText(runText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                         new Typeface(Mono.FontFamily, first.Style.HasFlag(CellStyle.Italic) ? FontStyle.Italic : FontStyle.Normal,
                             first.Style.HasFlag(CellStyle.Bold) ? FontWeight.Bold : FontWeight.Normal),
-                        FontSize, new SolidColorBrush(first.Style.HasFlag(CellStyle.Dim) ? Color.FromArgb(0xA0, fg.R, fg.G, fg.B) : fg));
+                        FontSize, new SolidColorBrush(TextColor(first)));
                     if (first.Style.HasFlag(CellStyle.Underline))
                         formatted.SetTextDecorations(TextDecorations.Underline);
                     context.DrawText(formatted, new Point(start * _cell.Width, y));
                 }
+                foreach (var icon in _rowIcons)
+                    DrawIcon(context, icon.Text, new Point(icon.Column * _cell.Width, y), icon.Wide, new SolidColorBrush(icon.Color));
+                _rowIcons.Clear();
             }
             if (screen.CursorVisible && _scrollOffset == 0)
             {

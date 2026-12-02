@@ -24,6 +24,30 @@ public sealed partial class FileOperationWorkflowTests
         });
 
     [Fact, Requirement("P04")]
+    public void Settings_of_an_older_version_keep_the_defaults_of_the_missing_keys()
+    {
+        var directory = Directory.CreateTempSubdirectory("raven-settings").FullName;
+        try
+        {
+            // 26.12.1 wrote ShowFileIcons = false when it met a file without the key
+            File.WriteAllText(Path.Combine(directory, "settings.json"), """{ "KeyProfile": "mc", "ShowFileIcons": false }""");
+            var app = new SettingsStore(directory).App;
+            Assert.Equal("mc", app.KeyProfile);
+            Assert.True(app.ShowFileIcons);
+            Assert.True(app.RestoreSession);
+            Assert.Equal(1, app.Zoom);
+            Assert.Empty(app.ViewProfiles);
+
+            new SettingsStore(directory).SaveApp(app with { ShowFileIcons = false });
+            Assert.False(new SettingsStore(directory).App.ShowFileIcons);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact, Requirement("P04")]
     public void File_icons_follow_kind_name_and_extension()
     {
         var plain = FileIcons.Of(Item("notes"));

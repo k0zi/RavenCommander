@@ -64,24 +64,27 @@ public enum RibbonItemSize
     Small,
 }
 
-/// <summary>General settings (settings.json).</summary>
+/// <summary>
+/// General settings (settings.json). The properties are "set", not "init": the JSON source generator assigns every
+/// init property, so a key missing from the file (written by an older version) would lose its default value.
+/// </summary>
 public sealed record AppSettings
 {
     /// <summary>Command for F4 instead of the built-in editor ("code -w", "gvim -f"); empty: built-in.</summary>
-    public string ExternalEditor { get; init; } = string.Empty;
-    public SaveStrategy SaveStrategy { get; init; } = SaveStrategy.TempAndRename;
-    public List<string> SearchHistory { get; init; } = [];
-    public List<string> ContentHistory { get; init; } = [];
-    public List<SearchTemplate> SearchTemplates { get; init; } = [];
+    public string ExternalEditor { get; set; } = string.Empty;
+    public SaveStrategy SaveStrategy { get; set; } = SaveStrategy.TempAndRename;
+    public List<string> SearchHistory { get; set; } = [];
+    public List<string> ContentHistory { get; set; } = [];
+    public List<SearchTemplate> SearchTemplates { get; set; } = [];
     /// <summary>Viewer filters by name mask: command with %f for the file (MC style), e.g. "*.1;*.2;*.8" → "man -l -P cat %f".</summary>
-    public Dictionary<string, string> ViewerFilters { get; init; } = new()
+    public Dictionary<string, string> ViewerFilters { get; set; } = new()
     {
         ["*.1;*.2;*.3;*.4;*.5;*.6;*.7;*.8;*.9;*.man"] = "man -l -P cat %f",
     };
     /// <summary>U01: "tc" or "mc".</summary>
-    public string KeyProfile { get; init; } = "tc";
-    public List<string> CommandHistory { get; init; } = [];
-    public List<UserMenuEntry> UserMenu { get; init; } =
+    public string KeyProfile { get; set; } = "tc";
+    public List<string> CommandHistory { get; set; } = [];
+    public List<UserMenuEntry> UserMenu { get; set; } =
     [
         new(Loc.T("Pack to tar.gz"), "tar czf %d.tar.gz %s"),
         new(Loc.T("Unpack here (tar)"), "tar xf %f", "*.tar;*.tar.gz;*.tgz;*.tar.bz2;*.tar.xz;*.tar.zst"),
@@ -89,26 +92,30 @@ public sealed record AppSettings
         new(Loc.T("Disk usage"), "du -sh %s"),
         new(Loc.T("Git status"), "git status"),
     ];
-    public List<CommandSequence> Sequences { get; init; } = [];
-    public List<ViewProfileRule> ViewProfiles { get; init; } = [];
-    /// <summary>Nerd Font icons before the file names of the panels.</summary>
-    public bool ShowFileIcons { get; init; } = true;
+    public List<CommandSequence> Sequences { get; set; } = [];
+    public List<ViewProfileRule> ViewProfiles { get; set; } = [];
+    /// <summary>
+    /// Nerd Font icons before the file names of the panels. Not stored as "ShowFileIcons": 26.12.1 saved a false under
+    /// that key for everyone who updated from an older version.
+    /// </summary>
+    [JsonPropertyName("FileIcons")]
+    public bool ShowFileIcons { get; set; } = true;
     /// <summary>U06: scale of the panel and terminal text (1 = default).</summary>
-    public double Zoom { get; init; } = 1;
+    public double Zoom { get; set; } = 1;
     /// <summary>U04: the language code; empty = the system language.</summary>
-    public string Language { get; init; } = "";
+    public string Language { get; set; } = "";
     /// <summary>U05: reopen the tabs of the last session at start.</summary>
-    public bool RestoreSession { get; init; } = true;
+    public bool RestoreSession { get; set; } = true;
     /// <summary>U04: the function key bar; empty: the built-in one.</summary>
-    public List<FunctionButton> FunctionBar { get; init; } = [];
+    public List<FunctionButton> FunctionBar { get; set; } = [];
     /// <summary>The ribbon, as edited; empty = the built-in one.</summary>
-    public List<RibbonTabSpec> Ribbon { get; init; } = [];
+    public List<RibbonTabSpec> Ribbon { get; set; } = [];
     /// <summary>The ribbon shows only its tabs.</summary>
-    public bool RibbonMinimized { get; init; }
+    public bool RibbonMinimized { get; set; }
     /// <summary>F07: saved batch rename rules by name.</summary>
-    public Dictionary<string, RavenCommander.Core.Tools.RenameRule> RenameTemplates { get; init; } = [];
+    public Dictionary<string, RavenCommander.Core.Tools.RenameRule> RenameTemplates { get; set; } = [];
     /// <summary>F09: the print command; the files are appended (CUPS lp by default).</summary>
-    public string PrintCommand { get; init; } = "lp";
+    public string PrintCommand { get; set; } = "lp";
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]

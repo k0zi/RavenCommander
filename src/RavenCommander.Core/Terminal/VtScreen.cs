@@ -18,6 +18,8 @@ public enum CellStyle : byte
 public struct Cell
 {
     public char Char;
+    /// <summary>The low surrogate when a pair shares the cell (private use planes, see <see cref="VtScreen"/>); otherwise '\0'.</summary>
+    public char Low;
     public int Foreground;
     public int Background;
     public CellStyle Style;
@@ -29,6 +31,7 @@ public struct Cell
 /// U03: the screen of a VT100/xterm compatible terminal: a grid of cells with a cursor, scroll region,
 /// alternate screen, scrollback, SGR colors (16, 256, 24-bit) and the usual cursor and erase sequences.
 /// OSC 0/2 set the title, OSC 7 reports the shell's directory (used to follow it in the panels).
+/// Private use characters of the planes 15–16 (Nerd Font icons) take one cell, as programs count them.
 /// Input is UTF-8 bytes as the pty delivers them; partial sequences continue with the next chunk.
 /// </summary>
 [Requirement("U03")]
@@ -47,6 +50,7 @@ public sealed class VtScreen
     private int _fg = -1, _bg = -1;
     private CellStyle _style;
     private bool _wrapPending;
+    private char _highSurrogate; // of a private use character, until its other half arrives
     private bool _autoWrap = true;
     private bool _originMode;
 
@@ -105,7 +109,17 @@ public sealed class VtScreen
     }
 
     /// <summary>The text of a row (trailing spaces removed).</summary>
-    public string RowText(int row) => new string(_cells[row].Select(c => c.Char).ToArray()).TrimEnd();
+    public string RowText(int row)
+    {
+        var text = new StringBuilder(Columns);
+        foreach (var cell in _cells[row])
+        {
+            text.Append(cell.Char);
+            if (cell.Low != '\0')
+                text.Append(cell.Low);
+        }
+        return text.ToString().TrimEnd();
+    }
 
     /// <summary>All visible text, one line per row.</summary>
     public string Text => string.Join('\n', Enumerable.Range(0, Rows).Select(RowText)).TrimEnd('\n');
@@ -230,6 +244,16 @@ public sealed class VtScreen
                 return;
             case < ' ' or '\x7f':
                 return;
+            case >= '\uDB80' and <= '\uDBFF': // high surrogates of U+F0000 and above
+                _highSurrogate = c;
+                return;
+        }
+        var low = '\0';
+        if (_highSurrogate != '\0')
+        {
+            if (char.IsLowSurrogate(c))
+                (c, low) = (_highSurrogate, c);
+            _highSurrogate = '\0';
         }
         if (_wrapPending)
         {
@@ -237,7 +261,7 @@ public sealed class VtScreen
             LineFeed();
             _wrapPending = false;
         }
-        _cells[CursorRow][CursorColumn] = new Cell { Char = c, Foreground = _fg, Background = _bg, Style = _style };
+        _cells[CursorRow][CursorColumn] = new Cell { Char = c, Low = low, Foreground = _fg, Background = _bg, Style = _style };
         if (CursorColumn == Columns - 1)
             _wrapPending = _autoWrap;
         else
