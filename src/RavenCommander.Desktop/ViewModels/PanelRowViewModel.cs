@@ -19,8 +19,28 @@ public sealed partial class PanelRowViewModel(PanelItem item) : ObservableObject
     [NotifyPropertyChangedFor(nameof(SizeText))]
     public partial long? DirectorySize { get; set; }
 
-    /// <summary>P06: color from the first matching color rule ("#RRGGBB"), or null for the theme color.</summary>
-    public string? RuleColor { get; init; }
+    /// <summary>P06: the color rules of the panel; the row's color is looked up on first use.</summary>
+    public ColorRuleSet? ColorRules { get; init; }
+
+    private string? _ruleColor;
+    private bool _ruleColorKnown;
+
+    /// <summary>
+    /// P06: color from the first matching color rule ("#RRGGBB"), or null for the theme color.
+    /// Matched lazily: the list is virtualized, so a large directory only matches the rows it shows.
+    /// </summary>
+    public string? RuleColor
+    {
+        get
+        {
+            if (!_ruleColorKnown)
+            {
+                _ruleColor = ColorRules?.ColorOf(Item);
+                _ruleColorKnown = true;
+            }
+            return _ruleColor;
+        }
+    }
 
     public Avalonia.Media.IBrush? RuleBrush => RuleColor is { } c ? BrushOf(c) : null;
 

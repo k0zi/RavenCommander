@@ -244,7 +244,7 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
             Rows = Model.Items.Select(i => new PanelRowViewModel(i)
             {
                 IsMarked = Model.IsSelected(i),
-                RuleColor = ColorRules?.ColorOf(i),
+                ColorRules = ColorRules,
                 OwnerNames = OwnerNames,
                 Directory = Model.Location,
                 DirectorySize = i.IsDirectoryLike && Model.DirectorySizes.TryGetValue(i.Name, out var size) ? size : null,
